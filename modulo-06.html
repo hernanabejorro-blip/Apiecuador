@@ -259,6 +259,7 @@ $('flower-year-filter').addEventListener('change',renderFlowerHints);
  });
 $('flora').addEventListener('input',renderFlowerHints);
 $('load-campaign-2027').addEventListener('click',()=>{
+ if(!confirm('Cargar la campaña Quimis 2027 reemplazará lo que haya actualmente en el formulario. Las rutas ya guardadas no se modificarán. ¿Continuar?'))return;
  reset();
  $('name').value='Campaña de miel 2027 · Tanda a Quimis';
  $('origin').value='Tanda, Quito, Pichincha';
