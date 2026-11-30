@@ -187,7 +187,7 @@ label{font-weight:750}
  let rows=[];let editingId=null;let storageReadError=false;try{const raw=localStorage.getItem(key);if(raw!==null){const parsed=JSON.parse(raw);if(!Array.isArray(parsed))throw new Error("Formato de lotes no válido");rows=parsed;}}catch(e){storageReadError=true;rows=[];}window.__apiecuadorQueenStorageReadError=storageReadError;
  function lotNumber(n){return "Lote "+String(n).padStart(3,"0")}
  function nextLotNumber(){let max=0;rows.forEach(r=>{const m=String(r.lote||"").match(/Lote\s+(\d+)/i);if(m)max=Math.max(max,Number(m[1]));});return lotNumber(max+1)}
- if(!storageReadError){rows.forEach((r,i)=>{if(!r.lote)r.lote=lotNumber(i+1);});try{localStorage.setItem(key,JSON.stringify(rows));}catch(e){}}
+ // No se asignan números ni se cambian fechas de registros existentes al abrir el módulo.
  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
  function firstRecorded(...values){return values.find(v=>v!==""&&v!=null);}
  function renderMotherHistory(){
@@ -273,15 +273,7 @@ label{font-weight:750}
  });
  function datePlus(date,days){const d=new Date(date+"T12:00:00");d.setDate(d.getDate()+days);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 
- // Ajuste de registros anteriores: solo cambia fechas que coincidan exactamente con el cálculo automático antiguo.
- rows.forEach(r=>{
-  if(!r.fecha||!/^\d{4}-\d{2}-\d{2}$/.test(r.fecha))return;
-  if(r.revision===datePlus(r.fecha,2))r.revision=datePlus(r.fecha,1);
-  if(r.fechaDistribucion===datePlus(r.fecha,10))r.fechaDistribucion=datePlus(r.fecha,9);
-  if(r.nacimiento===datePlus(r.fecha,11))r.nacimiento=datePlus(r.fecha,10);
-  if(r.fechaPostura===datePlus(r.fecha,25))r.fechaPostura=datePlus(r.fecha,24);
- });
- if(!storageReadError)try{localStorage.setItem(key,JSON.stringify(rows));}catch(e){}
+ // Los registros históricos conservan sus fechas originales. Si hace falta corregir un lote, edítalo manualmente.
  function sincronizarTareasCalendario(){
   if(storageReadError)return -1;
   const calendarKey="apiecuador-modulo-23-v1";
