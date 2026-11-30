@@ -71,11 +71,12 @@ button:active,.button-link:active{transform:scale(.985)}
 const key="apiecuador-modulo-11-v1";
 const $=id=>document.getElementById(id);
 const fields=["name","place","hives","altitude","coords","bloom","notes"];
-let records=read();
-function read(){try{const v=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(v)?v:[]}catch(e){return []}}
-function saveAll(){try{localStorage.setItem(key,JSON.stringify(records));return true}catch(e){$("status").textContent="No se pudo guardar. Comprueba el espacio disponible en el teléfono.";return false}}
+let storageReadError=false,records=[];
+try{const raw=localStorage.getItem(key);if(raw!==null){records=JSON.parse(raw);if(!Array.isArray(records))throw new Error("Formato de apiarios no válido");}}catch(e){storageReadError=true;records=[];}
+function saveAll(){if(storageReadError){$("status").textContent="Guardado bloqueado: no se pudieron leer los apiarios existentes. Recupera una copia antes de continuar.";return false;}try{localStorage.setItem(key,JSON.stringify(records));return true}catch(e){$("status").textContent="No se pudo guardar. Comprueba el espacio disponible en el teléfono.";return false}}
 function cleanForm(){$("form").reset();$("record-id").value="";$("hives").value="0";$("form-title").textContent="Añadir un apiario";$("save").textContent="Guardar apiario"}
 function render(){
+if(storageReadError){$("list").innerHTML='<p class="empty" role="alert">No se pudieron leer los apiarios guardados en este módulo. Guardado, edición, eliminación y exportación bloqueados para proteger tus datos. Conserva el almacenamiento y recupera una copia antes de continuar.</p>';$("count").textContent="Datos no disponibles: lectura protegida.";return;}
 const q=$("search").value.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
 const visible=records.filter(r=>(r.name+" "+r.place+" "+r.bloom+" "+r.notes).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().includes(q));
 $("count").textContent=visible.length+" apiario(s) mostrado(s) · "+records.length+" guardado(s)";
@@ -93,17 +94,17 @@ const del=document.createElement("button");del.className="danger";del.textConten
 actions.append(edit,del);article.append(actions);$("list").append(article);
 });
 }
-$("form").addEventListener("submit",e=>{e.preventDefault();const name=$("name").value.trim(),place=$("place").value.trim();if(!name||!place){$("status").textContent="Completa el nombre y el sector del apiario.";return}
+$("form").addEventListener("submit",e=>{e.preventDefault();if(storageReadError){$("status").textContent="Guardado bloqueado para proteger los apiarios existentes.";return;}const name=$("name").value.trim(),place=$("place").value.trim();if(!name||!place){$("status").textContent="Completa el nombre y el sector del apiario.";return}
 const oldId=$("record-id").value;const rec={id:oldId||("apiario-"+Date.now()+"-"+Math.random().toString(36).slice(2,7)),updatedAt:new Date().toISOString()};
 fields.forEach(f=>rec[f]=$(f).value.trim());rec.hives=Number(rec.hives)||0;rec.altitude=rec.altitude===""?"":Number(rec.altitude);
 if(oldId)records=records.map(r=>r.id===oldId?rec:r);else records.push(rec);
 if(saveAll()){$("status").textContent="Apiario guardado en este teléfono.";cleanForm();render()}
 });
 function load(id){const r=records.find(x=>x.id===id);if(!r)return;fields.forEach(f=>$(f).value=r[f]==null?"":r[f]);$("record-id").value=id;$("form-title").textContent="Editar apiario";$("save").textContent="Guardar cambios";window.scrollTo({top:0,behavior:"smooth"})}
-function remove(id){if(!confirm("¿Eliminar este registro de apiario de este teléfono?"))return;records=records.filter(r=>r.id!==id);if(saveAll()){render();$("status").textContent="Registro eliminado."}}
+function remove(id){if(storageReadError){$("status").textContent="Eliminación bloqueada para proteger los apiarios existentes.";return;}if(!confirm("¿Eliminar este registro de apiario de este teléfono?"))return;records=records.filter(r=>r.id!==id);if(saveAll()){render();$("status").textContent="Registro eliminado."}}
 $("clear").addEventListener("click",()=>{cleanForm();$("status").textContent=""});
 $("search").addEventListener("input",render);
-$("export").addEventListener("click",()=>{const cols=["name","place","hives","altitude","coords","bloom","notes","updatedAt"];const csv=[cols.join(","),...records.map(r=>cols.map(k=>'"'+String(r[k]==null?"":r[k]).replace(/"/g,'""')+'"').join(","))].join("\r\n");const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="apiecuador-apiarios.csv";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);$("status").textContent=records.length?"Listado CSV preparado. Si el teléfono pregunta, guarda el archivo y revisa Descargas.":"Se preparó un CSV con los encabezados; todavía no hay apiarios registrados en este módulo."});
+$("export").addEventListener("click",()=>{if(storageReadError){$("status").textContent="Exportación bloqueada: no se pudieron leer los apiarios guardados. Recupera una copia antes de continuar.";return;}const cols=["name","place","hives","altitude","coords","bloom","notes","updatedAt"];const csv=[cols.join(","),...records.map(r=>cols.map(k=>'"'+String(r[k]==null?"":r[k]).replace(/"/g,'""')+'"').join(","))].join("\r\n");const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="apiecuador-apiarios.csv";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);$("status").textContent=records.length?"Listado CSV preparado. Si el teléfono pregunta, guarda el archivo y revisa Descargas.":"Se preparó un CSV con los encabezados; todavía no hay apiarios registrados en este módulo."});
 render();
 })();
 </script></body></html>
