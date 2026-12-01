@@ -386,6 +386,28 @@ footer{color:#536b5b;text-align:center;font-weight:600}
 .modo-campo-btn[aria-pressed="true"]{background:#194b38;color:white;border-color:#194b38}
 .centro-sub{margin:6px 0 13px;color:#665a48}
 .centro-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+/* Control de explotación: crecimiento confirmado y trabajos de campo. */
+.centro-crecimiento{margin-top:12px;padding:16px;border:1px solid #d7e2d2;border-radius:18px;background:linear-gradient(145deg,#fff 0%,#f7faf3 100%);box-shadow:0 5px 16px #173f320a}
+.centro-crecimiento-cab{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.centro-crecimiento h3{margin:0 0 5px;color:#194b38;font-size:19px}
+.centro-crecimiento-cab p{margin:0;color:#655744;font-size:13px}
+.centro-crecimiento-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 13px;border-radius:12px;background:#194b38;color:#fff;text-decoration:none;font-weight:800}
+.centro-crecimiento-metricas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.centro-crecimiento-metrica{padding:13px;border:1px solid #dce5d8;border-radius:13px;background:#fff;min-width:0}
+.centro-crecimiento-metrica strong{display:block;color:#194b38;font-size:clamp(23px,4vw,30px);font-variant-numeric:tabular-nums;line-height:1.15}
+.centro-crecimiento-metrica span{display:block;margin-top:5px;color:#655744;font-size:13px;font-weight:700}
+.centro-crecimiento-progreso{height:10px;border-radius:99px;background:#e8ece4;overflow:hidden;margin-top:12px}
+.centro-crecimiento-progreso span{display:block;height:100%;width:0;background:linear-gradient(90deg,#36734c,#b7a04a);border-radius:99px}
+.centro-crecimiento-nota{margin:8px 1px 0;color:#716552;font-size:12px;line-height:1.45}
+.centro-jairo{margin-top:14px;padding-top:13px;border-top:1px solid #e3e9df}
+.centro-jairo h4{margin:0 0 8px;color:#194b38;font-size:16px}
+.centro-jairo-lista{display:grid;gap:8px}
+.centro-jairo-tarea{display:flex;gap:10px;align-items:flex-start;padding:10px 11px;border-radius:12px;background:#fff;border:1px solid #e0e7dc}
+.centro-jairo-tarea strong{display:block;color:#26392e;overflow-wrap:anywhere}
+.centro-jairo-tarea small{display:block;color:#655b4d;margin-top:3px}
+.centro-jairo-vacia{padding:11px;border-radius:12px;background:#edf6ed;color:#28583e;font-size:14px}
+@media(max-width:520px){.centro-crecimiento{padding:13px}.centro-crecimiento-link{width:100%}.centro-crecimiento-metrica{padding:11px}}
+
 .centro-stat{background:#fff;border:1px solid #e6d4a8;border-radius:16px;padding:13px;box-shadow:0 5px 16px #65480d0c;min-width:0}
 .centro-stat-link{display:block;color:inherit;text-decoration:none;transition:transform .16s ease,border-color .16s ease}
 .centro-stat-link:hover,.centro-stat-link:focus-visible{border-color:#bd8a2e;transform:translateY(-2px)}
@@ -458,7 +480,25 @@ footer{color:#536b5b;text-align:center;font-weight:600}
   <a class="centro-stat centro-stat-link" href="./modulo-03.html" aria-label="Abrir controles sanitarios con seguimiento vencido"><strong id="cuenta-sanitarios-vencidos">—</strong><span>🩺 Seguimientos sanitarios vencidos</span></a>
   <a class="centro-stat centro-stat-link" href="./modulo-04.html#historial" aria-label="Abrir historial de cosechas"><strong id="cuenta-cosecha-kg">—</strong><span>🍯 Kg cosechados este año</span></a>
   <a class="centro-stat centro-stat-link" href="./modulo-04.html#historial" aria-label="Abrir historial de cosechas"><strong id="cuenta-cosechas">—</strong><span>🧺 Cosechas registradas este año</span></a>
+  <a class="centro-stat centro-stat-link" href="./modulo-34.html" aria-label="Abrir cámaras productivas confirmadas"><strong id="cuenta-camaras-productivas">—</strong><span>🏠 Cámaras productivas confirmadas</span></a>
+  <a class="centro-stat centro-stat-link" href="./modulo-34.html" aria-label="Abrir núcleos registrados"><strong id="cuenta-nucleos">—</strong><span>🐝 Núcleos · recuento</span></a>
  </div>
+ <section class="centro-crecimiento" aria-labelledby="centro-crecimiento-titulo">
+  <div class="centro-crecimiento-cab">
+   <div><h3 id="centro-crecimiento-titulo">🎯 Crecimiento hacia 200 colonias fuertes</h3><p>El avance cuenta cámaras productivas confirmadas; los núcleos se muestran aparte.</p></div>
+   <a class="centro-crecimiento-link" href="./modulo-34.html">Actualizar recuento y tareas →</a>
+  </div>
+  <div class="centro-crecimiento-metricas">
+   <div class="centro-crecimiento-metrica"><strong id="centro-meta-avance">Por confirmar</strong><span>Avance de la meta de 200</span></div>
+   <div class="centro-crecimiento-metrica"><strong id="centro-meta-faltan">—</strong><span>Cámaras productivas que faltan</span></div>
+  </div>
+  <div class="centro-crecimiento-progreso" role="progressbar" aria-label="Avance hacia 200 cámaras productivas" aria-valuemin="0" aria-valuemax="200" aria-valuenow="0"><span id="centro-meta-barra"></span></div>
+  <p class="centro-crecimiento-nota" id="centro-crecimiento-nota">Todavía no hay un recuento productivo confirmado en este módulo. No se suman núcleos ni colmenas declaradas sin verificar.</p>
+  <div class="centro-jairo">
+   <h4>🧰 Trabajos de Jairo</h4>
+   <div class="centro-jairo-lista" id="centro-jairo-lista"><p class="centro-jairo-vacia">Consultando trabajos guardados…</p></div>
+  </div>
+ </section>
  <section class="centro-panel centro-produccion" aria-labelledby="centro-produccion-titulo">
   <div class="centro-historial-cab">
    <div><h3 id="centro-produccion-titulo">🍯 Producción por apiario · año actual</h3><p class="centro-nota">Solo cosechas extraídas y pesadas que están registradas. El rendimiento por colmena aparece únicamente cuando anotaste el número de colmenas productivas.</p></div>
@@ -771,6 +811,32 @@ buscador.addEventListener("input", function () {
   $("cuenta-sanitarios-vencidos").textContent=sanitaryCount===null?"—":String(sanitaryCount);
   const sanitaryCard=$("cuenta-sanitarios-vencidos");
   if(sanitaryCard){const label=sanitaryCard.parentElement.querySelector("span");if(label)label.textContent=sanitaryCount===null?"🩺 Seguimiento sanitario (sin lectura)":sanitaryCount===0?"🩺 Sin seguimientos sanitarios vencidos":"🩺 Seguimientos sanitarios vencidos";}
+  // Lee el control independiente de crecimiento y tareas de campo. Nunca escribe ni migra datos.
+  const growth=safeRead("apiecuador-control-crecimiento-v1");
+  const inventory=growth&&growth.inventory&&typeof growth.inventory==="object"?growth.inventory:null;
+  const productive=inventory&&inventory.productivas!==null&&inventory.productivas!==""&&Number.isFinite(Number(inventory.productivas))?Math.max(0,Number(inventory.productivas)):null;
+  const nucs=inventory&&Number.isFinite(Number(inventory.nucleos))?Math.max(0,Number(inventory.nucleos)):null;
+  const goal=inventory&&Number(inventory.meta)>0?Number(inventory.meta):200;
+  $("cuenta-camaras-productivas").textContent=productive===null?"—":productive.toLocaleString("es-EC");
+  $("cuenta-nucleos").textContent=nucs===null?"60*":nucs.toLocaleString("es-EC");
+  $("centro-meta-avance").textContent=productive===null?"Por confirmar":Math.min(100,productive/goal*100).toLocaleString("es-EC",{maximumFractionDigits:1})+"%";
+  $("centro-meta-faltan").textContent=productive===null?"—":String(Math.max(0,goal-productive));
+  const growthPct=productive===null?0:Math.max(0,Math.min(100,productive/goal*100));
+  $("centro-meta-barra").style.width=growthPct+"%";
+  $("centro-meta-barra").parentElement.setAttribute("aria-valuemax",String(goal));
+  $("centro-meta-barra").parentElement.setAttribute("aria-valuenow",productive===null?"0":String(productive));
+  $("centro-crecimiento-nota").textContent=productive===null
+    ?"Cámaras productivas: por confirmar. "+(nucs===null?"Los 60 núcleos son una referencia del 24/11/2026, no un recuento actualizado.":"Núcleos según último recuento guardado: "+nucs+".")+" No se suman núcleos ni colmenas declaradas sin verificar."
+    :"Último recuento: "+(inventory.fecha||"fecha no indicada")+". Meta: "+goal+" cámaras productivas. Los núcleos se mantienen separados.";
+  const jairoTarget=$("centro-jairo-lista");
+  if(jairoTarget){
+   const work=Array.isArray(growth&&growth.tasks)?growth.tasks.filter(t=>t&&typeof t==="object"):[];
+   const pendingWork=work.filter(t=>!t.hecho).sort((a,b)=>String(a.fecha||"9999").localeCompare(String(b.fecha||"9999")));
+   const finished=work.length-pendingWork.length;
+   if(!work.length)jairoTarget.innerHTML='<p class="centro-jairo-vacia">Todavía no hay trabajos de campo guardados. Puedes organizarlos desde Control de crecimiento y tareas.</p>';
+   else if(!pendingWork.length)jairoTarget.innerHTML='<p class="centro-jairo-vacia">Todos los trabajos cargados están marcados como terminados ('+finished+').</p>';
+   else jairoTarget.innerHTML=pendingWork.slice(0,4).map(t=>'<article class="centro-jairo-tarea"><div><strong>'+esc(t.tarea||"Trabajo de campo")+'</strong><small>'+esc(t.responsable||"Jairo")+(t.fecha?" · "+formatDate(t.fecha):" · Sin fecha")+'</small></div></article>').join("")+'<p class="centro-crecimiento-nota">'+pendingWork.length+' pendiente(s) · '+finished+' terminado(s). Se muestran hasta 4 trabajos.</p>';
+  }
   $("cuenta-reinas").textContent=lots;
   $("cuenta-inspecciones").textContent=inspections.length;
   // Historial breve de colmenas: lectura de inspecciones existentes, sin duplicar ni escribir datos.
