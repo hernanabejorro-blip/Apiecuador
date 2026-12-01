@@ -767,10 +767,10 @@ buscador.addEventListener("input", function () {
   const lots=arrayRead("apiecuador-modulo-22-v1").filter(r=>r&&!r.cerrado).length;
   const inspections=arrayRead("apiecuador-modulo-21-v1");
   const sanitaryRaw=safeRead("apiecuador-modulo-03-v1");
-  const sanitaryCount=Array.isArray(sanitaryRaw)?sanitaryRaw.filter(r=>r&&/^\\d{4}-\\d{2}-\\d{2}$/.test(String(r.next||""))&&String(r.next)<=today).length:null;
+  const sanitaryCount=Array.isArray(sanitaryRaw)?sanitaryRaw.filter(r=>r&&/^\d{4}-\d{2}-\d{2}$/.test(String(r.next||""))&&String(r.next)<=today).length:null;
   $("cuenta-sanitarios-vencidos").textContent=sanitaryCount===null?"—":String(sanitaryCount);
   const sanitaryCard=$("cuenta-sanitarios-vencidos");
-  if(sanitaryCard){const label=sanitaryCard.parentElement.querySelector("span");if(label)label.textContent=sanitaryCount===null?"🩺 Seguimiento sanitario (sin lectura)":sanitaryCount===0?"🩺 Seguimientos sanitarios al día":"🩺 Seguimientos sanitarios vencidos";}
+  if(sanitaryCard){const label=sanitaryCard.parentElement.querySelector("span");if(label)label.textContent=sanitaryCount===null?"🩺 Seguimiento sanitario (sin lectura)":sanitaryCount===0?"🩺 Sin seguimientos sanitarios vencidos":"🩺 Seguimientos sanitarios vencidos";}
   $("cuenta-reinas").textContent=lots;
   $("cuenta-inspecciones").textContent=inspections.length;
   // Historial breve de colmenas: lectura de inspecciones existentes, sin duplicar ni escribir datos.
