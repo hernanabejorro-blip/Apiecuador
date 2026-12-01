@@ -1,4 +1,4 @@
-const CACHE_NAME = "apiecuador-v95";
+const CACHE_NAME = "apiecuador-v96";
 
 // Archivos principales para abrir ApiEcuador y sus módulos recientes sin conexión.
 // Las fotografías externas y los enlaces oficiales siguen necesitando Internet.
@@ -47,7 +47,8 @@ const ASSETS = [
   "./modulo-30.html",
   "./modulo-31.html",
   "./modulo-32.html",
-  "./modulo-33.html"
+  "./modulo-33.html",
+  "./modulo-34.html"
 ];
 
 self.addEventListener("install", (event) => {
