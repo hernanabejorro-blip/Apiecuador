@@ -455,6 +455,7 @@ footer{color:#536b5b;text-align:center;font-weight:600}
   <a class="centro-stat centro-stat-link" href="./modulo-29.html" aria-label="Abrir apiarios y colmenas declaradas"><strong id="cuenta-colmenas-declaradas">—</strong><span>🏠 Colmenas declaradas en apiarios</span></a>
   <a class="centro-stat centro-stat-link" href="./modulo-22.html" aria-label="Abrir lotes de reinas activos"><strong id="cuenta-reinas">—</strong><span>👑 Lotes de reinas activos</span></a>
   <a class="centro-stat centro-stat-link" href="./modulo-21.html" aria-label="Abrir inspecciones registradas"><strong id="cuenta-inspecciones">—</strong><span>🔍 Inspecciones registradas</span></a>
+  <a class="centro-stat centro-stat-link" href="./modulo-03.html" aria-label="Abrir controles sanitarios con seguimiento vencido"><strong id="cuenta-sanitarios-vencidos">—</strong><span>🩺 Seguimientos sanitarios vencidos</span></a>
   <a class="centro-stat centro-stat-link" href="./modulo-04.html#historial" aria-label="Abrir historial de cosechas"><strong id="cuenta-cosecha-kg">—</strong><span>🍯 Kg cosechados este año</span></a>
   <a class="centro-stat centro-stat-link" href="./modulo-04.html#historial" aria-label="Abrir historial de cosechas"><strong id="cuenta-cosechas">—</strong><span>🧺 Cosechas registradas este año</span></a>
  </div>
@@ -482,6 +483,7 @@ footer{color:#536b5b;text-align:center;font-weight:600}
   <h3>⚡ Entrar directo al trabajo</h3>
   <div class="centro-acciones">
    <a class="centro-accion" href="./asistente-jornada.html">🐝 Asistente de jornada</a>
+   <a class="centro-accion" href="./modulo-34.html">🎯 Control de crecimiento y tareas de Jairo</a>
    <a class="centro-accion" href="./modulo-21.html">🔍 Inspeccionar colmenas</a>
    <a class="centro-accion" href="./modulo-22.html">👑 Cría de reinas</a>
    <a class="centro-accion" href="./modulo-23.html">📅 Calendario y tareas</a>
@@ -764,6 +766,11 @@ buscador.addEventListener("input", function () {
   $("cuenta-colmenas-declaradas").textContent=declaredHives.toLocaleString("es-EC",{maximumFractionDigits:0});
   const lots=arrayRead("apiecuador-modulo-22-v1").filter(r=>r&&!r.cerrado).length;
   const inspections=arrayRead("apiecuador-modulo-21-v1");
+  const sanitaryRaw=safeRead("apiecuador-modulo-03-v1");
+  const sanitaryCount=Array.isArray(sanitaryRaw)?sanitaryRaw.filter(r=>r&&/^\\d{4}-\\d{2}-\\d{2}$/.test(String(r.next||""))&&String(r.next)<=today).length:null;
+  $("cuenta-sanitarios-vencidos").textContent=sanitaryCount===null?"—":String(sanitaryCount);
+  const sanitaryCard=$("cuenta-sanitarios-vencidos");
+  if(sanitaryCard){const label=sanitaryCard.parentElement.querySelector("span");if(label)label.textContent=sanitaryCount===null?"🩺 Seguimiento sanitario (sin lectura)":sanitaryCount===0?"🩺 Seguimientos sanitarios al día":"🩺 Seguimientos sanitarios vencidos";}
   $("cuenta-reinas").textContent=lots;
   $("cuenta-inspecciones").textContent=inspections.length;
   // Historial breve de colmenas: lectura de inspecciones existentes, sin duplicar ni escribir datos.
