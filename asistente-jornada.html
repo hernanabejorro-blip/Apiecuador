@@ -18,7 +18,8 @@
 "use strict";
 const TASK_KEY="apiecuador-modulo-23-v1",SAN_KEY="apiecuador-modulo-03-v1";
 const $=id=>document.getElementById(id);
-const read=k=>{try{const v=JSON.parse(localStorage.getItem(k)||"[]");return Array.isArray(v)?v:[]}catch(e){return []}};
+const readErrors=new Set();
+const read=k=>{try{const raw=localStorage.getItem(k);if(raw===null)return [];const v=JSON.parse(raw);if(!Array.isArray(v)){readErrors.add(k);return []}return v}catch(e){readErrors.add(k);return []}};
 const dayKey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const today=dayKey(new Date()),plus=(s,n)=>{const d=new Date(s+"T12:00:00");d.setDate(d.getDate()+n);return dayKey(d)};
 const fmt=s=>/^\d{4}-\d\d-\d\d$/.test(String(s||""))?s.slice(8,10)+"/"+s.slice(5,7)+"/"+s.slice(0,4):"Fecha sin definir";
@@ -33,6 +34,7 @@ function collect(){
 function renderFieldPanels(){
  const inspections=read("apiecuador-modulo-21-v1");
  const queenLots=read("apiecuador-modulo-22-v1");
+ if(readErrors.size){$("inspection-overview").innerHTML='<div class="empty" role="alert">No se pudieron leer los registros de inspección o cría de reinas. Se oculta el resumen para no mostrar datos incompletos.</div>';$("queen-overview-list").innerHTML='<div class="empty" role="alert">Lectura protegida: comprueba los registros de origen antes de continuar.</div>';return;}
  const latest=new Map();
  inspections.forEach(r=>{
   if(!r||!r.fecha)return;
@@ -70,7 +72,9 @@ function renderFieldPanels(){
  }).join("");
 }
 function render(){
- tasks=collect();const tomorrow=plus(today,1);const overdue=tasks.filter(t=>t.date<today),due=tasks.filter(t=>t.date===today),tomorrowTasks=tasks.filter(t=>t.date===tomorrow),future=tasks.filter(t=>t.date>tomorrow);
+ tasks=collect();
+ if(readErrors.size){["n-overdue","n-today","n-tomorrow","n-next"].forEach(id=>$(id).textContent="—");$("tasks").innerHTML='<div class="empty" role="alert">No se pudieron leer todos los registros guardados. No agregues ni completes tareas desde aquí. Conserva los datos y revisa el módulo de origen.</div>';return;}
+ const tomorrow=plus(today,1);const overdue=tasks.filter(t=>t.date<today),due=tasks.filter(t=>t.date===today),tomorrowTasks=tasks.filter(t=>t.date===tomorrow),future=tasks.filter(t=>t.date>tomorrow);
  $("n-overdue").textContent=overdue.length;$("n-today").textContent=due.length;$("n-tomorrow").textContent=tomorrowTasks.length;$("n-next").textContent=future.length;
  const shown=tasks.filter(t=>filter==="urgent"?t.date<=today:filter==="tomorrow"?t.date===tomorrow:filter==="future"?t.date>tomorrow:true);
  const target=$("tasks");
@@ -83,9 +87,9 @@ function render(){
  }).join("");
 }
 document.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{filter=b.dataset.filter;document.querySelectorAll("[data-filter]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));render();}));
-$("tasks").addEventListener("click",e=>{const b=e.target.closest("[data-done]");if(!b)return;const rows=read(TASK_KEY),row=rows.find(x=>String(x.id)===b.dataset.done);if(!row)return;row.completada=true;try{localStorage.setItem(TASK_KEY,JSON.stringify(rows));render();}catch(err){$("footnote").textContent="No se pudo guardar el cambio. Abre Calendario y conserva una copia de seguridad."; }});
+$("tasks").addEventListener("click",e=>{const b=e.target.closest("[data-done]");if(!b)return;if(readErrors.size){$("footnote").textContent="Guardado bloqueado: hay registros que no se pudieron leer. No se modificó ningún dato.";return;}const rows=read(TASK_KEY),row=rows.find(x=>String(x.id)===b.dataset.done);if(!row)return;row.completada=true;try{localStorage.setItem(TASK_KEY,JSON.stringify(rows));render();}catch(err){$("footnote").textContent="No se pudo guardar el cambio. Abre Calendario y conserva una copia de seguridad."; }});
 $("inspection-overview").addEventListener("click",e=>{
- const b=e.target.closest("[data-plan]");if(!b)return;
+ const b=e.target.closest("[data-plan]");if(!b)return;if(readErrors.size){$("footnote").textContent="Guardado bloqueado: hay registros que no se pudieron leer. No se modificó ningún dato.";return;}
  const plan=fieldPlans[Number(b.dataset.plan)];if(!plan)return;
  const rows=read(TASK_KEY),id="campo-"+plan.recordId+"-"+plan.kind;
  if(rows.some(r=>String(r.id)===id)){
