@@ -76,6 +76,8 @@ $("form").addEventListener("submit",e=>{e.preventDefault();if(storageReadError){
  const r={id:$("rid").value||"prod-"+Date.now(),apiary,updatedAt:new Date().toISOString()};
  fields.forEach(f=>r[f]=$(f).value);["hives","supers","brood","nectar","capped","twoPlus"].forEach(f=>r[f]=Number(r[f])||0);
  if(r.twoPlus>r.hives){$("status").textContent="Las colmenas con 2 o más medias alzas no pueden superar las colmenas revisadas.";return}
+ if(r.brood+r.nectar+r.capped>r.supers){$("status").textContent="La suma de medias alzas con cría, en carga y mayoritariamente operculadas no puede superar el total de medias alzas colocadas.";return}
+ if(r.kg!==""&&(!Number.isFinite(Number(r.kg))||Number(r.kg)<=0)){$("status").textContent="Si registras kilos, deben corresponder a miel realmente pesada y ser mayores que cero. Si no pesaste, deja el campo vacío.";return}
  if($("rid").value)data=data.map(x=>x.id===r.id?r:x);else data.push(r);
  if(persist()){$("status").textContent="Revisión productiva guardada en este teléfono.";clear();render()}
 });
