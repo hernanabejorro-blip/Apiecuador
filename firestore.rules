@@ -14,6 +14,25 @@ service cloud.firestore {
                          && request.auth.uid == userId;
     }
 
+    // Cuaderno compartido Hernán–Washo: membresías se provisionan manualmente
+    // en Firebase Console; ningún usuario puede darse acceso a sí mismo.
+    match /sociedades/{sociedadId}/miembros/{userId} {
+      allow get: if request.auth != null && request.auth.uid == userId;
+      allow list, create, update, delete: if false;
+    }
+
+    // Historial de trabajo de solo lectura y creación (append-only).
+    // Solo miembros activos pueden consultar o añadir registros.
+    match /sociedades/{sociedadId}/trabajos/{trabajoId} {
+      function esMiembroActivo() {
+        return request.auth != null
+          && exists(/databases/$(database)/documents/sociedades/$(sociedadId)/miembros/$(request.auth.uid))
+          && get(/databases/$(database)/documents/sociedades/$(sociedadId)/miembros/$(request.auth.uid)).data.activo == true;
+      }
+      allow read, create: if esMiembroActivo();
+      allow update, delete: if false;
+    }
+
     // Todo lo demás permanece bloqueado hasta definir reglas específicas.
     match /{document=**} {
       allow read, write: if false;
