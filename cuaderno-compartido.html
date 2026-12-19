@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#245c43">
+<link rel="manifest" href="./manifest.json">
+<title>Cuaderno compartido · ApiEcuador</title>
+<style>
+:root{color-scheme:light;--green:#194b38;--gold:#bd8a2e;--bg:#fcf8ed;--line:#e5d7b7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#20251f;font:16px system-ui,sans-serif;line-height:1.5}
+header{padding:20px 16px;background:linear-gradient(125deg,#153e30,#39734e);color:white}
+.wrap{max-width:900px;margin:auto}h1{font-size:clamp(23px,5vw,32px);margin:8px 0 4px}header p{margin:0;color:#eaf3e8}
+.back{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid #ffffff66;border-radius:11px;color:white;text-decoration:none;font-weight:700}
+main{max-width:900px;margin:auto;padding:16px 12px 38px}.panel{background:#fff;border:1px solid var(--line);border-radius:17px;padding:16px;margin-bottom:13px;box-shadow:0 5px 18px #173f3210}
+h2{font-size:19px;color:var(--green);margin:0 0 8px}.muted{font-size:14px;color:#65584b}
+button,input,select,textarea{font:inherit}button{min-height:48px;padding:10px 14px;border:0;border-radius:11px;background:var(--green);color:white;font-weight:750;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}.secondary{background:#eee8dc;color:#26392e}
+.status{padding:12px;border-radius:12px;background:#f5f4ef;overflow-wrap:anywhere;font-size:14px}.status.warn{background:#fff5df;border:1px solid #ead5a8;color:#684c18}.status.ok{background:#edf6ed;color:#28583e}
+label{display:block;margin:10px 0 5px;font-size:14px;font-weight:750;color:#344638}
+input,select,textarea{width:100%;min-height:46px;padding:10px 12px;border:1px solid #d8dfd2;border-radius:10px;background:white;color:#20251f}
+textarea{min-height:94px;resize:vertical}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.item{padding:13px;border:1px solid #e0e7dc;border-radius:13px;background:#fff;margin-top:9px}.item-top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.item strong{color:#194b38}.item p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}.tag{font-size:12px;font-weight:800;color:#70500e;background:#fff3d5;padding:4px 8px;border-radius:99px}.meta{font-size:12px;color:#756b5d}
+@media(max-width:520px){main{padding:12px 10px 30px}.panel{padding:13px}.grid{grid-template-columns:1fr}button{width:100%}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="back" href="./index.html">← Volver a ApiEcuador</a><h1>🤝 Cuaderno compartido</h1><p>Espacio de trabajo conjunto · Hernán y Washo</p></div></header>
+<main>
+<section class="panel">
+<h2>🔐 Acceso personal</h2>
+<p class="muted">Cada apicultor entra con su propia cuenta de Google. Los registros compartidos estarán separados de los datos privados y de los apiarios de Robert.</p>
+<div class="actions"><button id="login">Entrar con Google</button><button id="logout" class="secondary" hidden>Cerrar sesión</button></div>
+<div id="status" class="status warn" role="status" aria-live="polite">Comprobando conexión…</div>
+<p id="uid" class="meta"></p>
+</section>
+<section class="panel" id="form-panel" hidden>
+<h2>📝 Registrar un trabajo</h2>
+<p class="muted">Cada anotación conserva quién la creó y cuándo. Los registros no se pueden borrar desde esta pantalla.</p>
+<form id="work-form">
+<div class="grid">
+<div><label for="date">Fecha del trabajo</label><input id="date" type="date" required></div>
+<div><label for="apiary">Apiario / lugar</label><input id="apiary" maxlength="80" placeholder="Ej.: Quimís, Tanda" required></div>
+</div>
+<label for="kind">Tipo de actividad</label>
+<select id="kind" required>
+<option value="">Seleccionar…</option><option>Inspección</option><option>Alimentación</option><option>Sanidad / Varroa</option><option>Núcleos / divisiones</option><option>Reinas / traslarve</option><option>Cosecha / extracción</option><option>Materiales / mantenimiento</option><option>Traslado</option><option>Gastos / compras</option><option>Venta</option><option>Otro</option>
+</select>
+<label for="notes">Qué se hizo / observaciones</label>
+<textarea id="notes" maxlength="2000" placeholder="Anotar cantidades, estado de las colonias, hallazgos y próximos pasos…" required></textarea>
+<div class="actions"><button id="save" type="submit">Guardar trabajo compartido</button></div>
+</form>
+</section>
+<section class="panel">
+<div class="item-top"><h2>📚 Historial compartido</h2><span id="count" class="tag">0 registros</span></div>
+<div id="records"><p class="muted">Inicia sesión y confirma que tu cuenta tenga autorización para ver este espacio.</p></div>
+</section>
+<section class="panel">
+<h2>🛡️ Cómo protegemos la información</h2>
+<ul class="muted">
+<li>Acceso individual con Google; no se comparten contraseñas.</li>
+<li>Solo los usuarios autorizados podrán leer y registrar trabajos.</li>
+<li>Los registros guardan autor y fecha de creación.</li>
+<li>No se incluyen aquí los datos privados de Robert.</li>
+<li>El historial no ofrece borrado; las correcciones se anotarán como nuevas observaciones.</li>
+</ul>
+</section>
+</main>
+<script type="module">
+import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+const config={apiKey:"AIzaSyCIw41NJ7wIYfpAMj8R_aX4jC8x1uXXWbs",authDomain:"apiecuador-34b2d.firebaseapp.com",projectId:"apiecuador-34b2d",storageBucket:"apiecuador-34b2d.firebasestorage.app",messagingSenderId:"1084250214880",appId:"1:1084250214880:web:4a4babf94a7da2f0f81b85"};
+const app=getApps().length?getApps()[0]:initializeApp(config),auth=getAuth(app),db=getFirestore(app),provider=new GoogleAuthProvider();
+const $=id=>document.getElementById(id),status=$("status"),form=$("work-form"),records=$("records");
+const path="sociedades/hernan-washo/trabajos",memberPath="sociedades/hernan-washo/miembros";
+let stop=null,currentUser=null;
+$("date").value=new Date().toISOString().slice(0,10);
+function message(text,kind="warn"){status.textContent=text;status.className="status "+kind}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function stopFeed(){if(stop){stop();stop=null}}
+async function loadWorkspace(user){
+ stopFeed();$("uid").textContent="Identificador de cuenta: "+user.uid;
+ try{
+  const membership=await getDoc(doc(db,memberPath,user.uid));
+  if(!membership.exists()||membership.data().activo!==true){
+   $("form-panel").hidden=true;$("count").textContent="Sin acceso";
+   records.innerHTML='<p class="muted">Tu cuenta todavía no está autorizada para este cuaderno. Comparte el identificador de cuenta que aparece arriba con el administrador de ApiEcuador para habilitarla. No se ha escrito ningún registro.</p>';
+   message("Sesión iniciada, pero falta autorizar esta cuenta en el espacio compartido.","warn");return;
+  }
+  $("form-panel").hidden=false;message("Acceso autorizado. Los cambios aparecerán en los dos teléfonos cuando ambos estén conectados.","ok");
+  const q=query(collection(db,path),orderBy("createdAt","desc"));
+  stop=onSnapshot(q,snap=>{
+   $("count").textContent=snap.size+" registro(s)";
+   if(snap.empty){records.innerHTML='<p class="muted">Todavía no hay trabajos registrados. El primer apicultor puede comenzar el cuaderno.</p>';return}
+   records.innerHTML=snap.docs.map(d=>{const x=d.data(),when=x.createdAt?.toDate?x.createdAt.toDate().toLocaleString("es-EC"):"Fecha de sincronización pendiente";return '<article class="item"><div class="item-top"><strong>'+esc(x.kind||"Trabajo apícola")+'</strong><span class="tag">'+esc(x.date||"Sin fecha")+'</span></div><p><b>'+esc(x.apiary||"Apiario sin nombre")+'</b></p><p>'+esc(x.notes||"")+'</p><div class="meta">Registrado por '+esc(x.authorName||x.authorEmail||"Usuario")+' · '+esc(when)+'</div></article>'}).join("");
+  },err=>message("No se pudo actualizar el historial: "+err.message,"warn"));
+ }catch(e){$("form-panel").hidden=true;message("No se pudo comprobar la autorización. Revisa la conexión y las reglas de Firestore. "+e.message,"warn")}
+}
+$("login").addEventListener("click",async()=>{try{await signInWithPopup(auth,provider)}catch(e){if(e.code==="auth/popup-blocked"){try{await signInWithRedirect(auth,provider)}catch(x){message("No se pudo iniciar sesión: "+x.message)}}else message("No se pudo iniciar sesión: "+e.message)}});
+$("logout").addEventListener("click",()=>signOut(auth));
+form.addEventListener("submit",async e=>{
+ e.preventDefault();if(!currentUser)return;
+ const btn=$("save");btn.disabled=true;
+ try{
+  await addDoc(collection(db,path),{date:$("date").value,apiary:$("apiary").value.trim(),kind:$("kind").value,notes:$("notes").value.trim(),authorUid:currentUser.uid,authorName:currentUser.displayName||"",authorEmail:currentUser.email||"",createdAt:serverTimestamp(),completed:false});
+  form.reset();$("date").value=new Date().toISOString().slice(0,10);message("Trabajo guardado. Se sincronizará con el otro teléfono.","ok");
+ }catch(err){message("No se pudo guardar. Comprueba la autorización y la conexión: "+err.message,"warn")}
+ finally{btn.disabled=false}
+});
+getRedirectResult(auth).catch(e=>message("No se pudo completar el acceso: "+e.message));
+onAuthStateChanged(auth,user=>{
+ currentUser=user;stopFeed();$("login").hidden=!!user;$("logout").hidden=!user;
+ if(user){message("Cuenta identificada. Comprobando permisos…","warn");loadWorkspace(user)}
+ else{$("uid").textContent="";$("form-panel").hidden=true;$("count").textContent="0 registros";records.innerHTML='<p class="muted">Inicia sesión para consultar el cuaderno compartido.</p>';message("Sin sesión iniciada. Tus datos personales no se modifican.","warn")}
+});
+</script>
+</body>
+</html>
