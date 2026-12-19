@@ -7,6 +7,7 @@ const ASSETS = [
   "./index.html",
   "./asistente-jornada.html",
   "./diagnostico-apiecuador.html",
+  "./cuaderno-compartido.html",
   "./manifest.json",
   "./icon.svg",
   "./icon-192.png",
