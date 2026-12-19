@@ -73,7 +73,8 @@ import { getFirestore, doc, getDoc, collection, addDoc, query, orderBy, onSnapsh
 const config={apiKey:"AIzaSyCIw41NJ7wIYfpAMj8R_aX4jC8x1uXXWbs",authDomain:"apiecuador-34b2d.firebaseapp.com",projectId:"apiecuador-34b2d",storageBucket:"apiecuador-34b2d.firebasestorage.app",messagingSenderId:"1084250214880",appId:"1:1084250214880:web:4a4babf94a7da2f0f81b85"};
 const app=getApps().length?getApps()[0]:initializeApp(config),auth=getAuth(app),db=getFirestore(app),provider=new GoogleAuthProvider();
 const $=id=>document.getElementById(id),status=$("status"),form=$("work-form"),records=$("records");
-const path="sociedades/hernan-washo/trabajos",memberPath="sociedades/hernan-washo/miembros";
+const societyId="apicultura-compartida";
+const path=`sociedades/${societyId}/trabajos`,memberPath=`sociedades/${societyId}/miembros`;
 let stop=null,currentUser=null;
 $("date").value=new Date().toISOString().slice(0,10);
 function message(text,kind="warn"){status.textContent=text;status.className="status "+kind}
