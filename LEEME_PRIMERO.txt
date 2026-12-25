@@ -58,3 +58,11 @@ CAMBIOS Y CONTROL DE CALIDAD
 
 Esta documentación describe el estado del repositorio; no garantiza por sí sola
 que cada módulo, integración externa o función haya superado pruebas en un teléfono.
+
+
+PILOTO DE RESPALDO PERSONAL EN LA NUBE (2026-12-25)
+- Página: sincronizacion-piloto.html; enlazada desde Copias de seguridad.
+- Respalda manualmente una instantánea de Mis apiarios (apiecuador-apiarios-v1) en /users/{uid}/apiariosPiloto/{documentId}.
+- El acceso queda limitado por las reglas existentes al usuario autenticado con el mismo UID. Cada subida crea una copia nueva; no hay sincronización automática.
+- La restauración combina apiarios nuevos por ID y conserva los registros locales existentes. No comparte datos con Washo ni Robert.
+- Mantener también las copias JSON locales. Probar primero con una cuenta y pocos registros; no modificar las reglas generales de Firestore.
