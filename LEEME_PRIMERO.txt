@@ -6,7 +6,7 @@ archivos PWA y herramientas de respaldo. No es un APK.
 
 ARCHIVOS PRINCIPALES
 - index.html: menú principal y acceso a los módulos.
-- modulo-01.html a modulo-33.html: módulos de gestión apícola.
+- modulo-01.html a modulo-34.html: módulos de gestión apícola.
 - modulo-32.html: planificador de núcleos con mes y año seleccionables.
 - modulo-33.html: seguimiento productivo por apiario; sus registros son locales.
 - asistente-jornada.html, floraciones-ecuador.html, explorador-zonas-meliferas.html,
@@ -29,6 +29,14 @@ DATOS Y RESPALDOS — LEER ANTES DE MODIFICAR
   (localStorage) del dispositivo.
 - Iniciar sesión con Google/Firebase no significa que todos los registros estén
   sincronizados en la nube.
+- El inicio de sesión de la pantalla principal identifica la cuenta; no convierte
+  automáticamente los registros locales en datos sincronizados.
+- modulo-22 usa autenticación para la integración con Google Calendar; sus fichas
+  de cría se conservan localmente.
+- cuaderno-compartido.html es el espacio que utiliza Firestore para el historial
+  compartido autorizado entre miembros.
+- modulo-33 y modulo-34 guardan sus datos en este teléfono. La copia general del
+  modulo-27 detecta también claves nuevas con prefijo "apiecuador-".
 - Antes de modificar estructuras de datos, claves de almacenamiento o importación,
   exportar una copia JSON desde el módulo Copias de seguridad y conservarla fuera
   del teléfono.
