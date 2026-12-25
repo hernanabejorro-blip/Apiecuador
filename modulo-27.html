@@ -126,6 +126,18 @@ label{font-weight:750}
    Array.from(new Set([...keys,...Object.keys(backup.data).filter(k=>k.startsWith("apiecuador-"))])).forEach(k=>{
     if(!Object.prototype.hasOwnProperty.call(backup.data,k))return;
     const incoming=backup.data[k];
+    if(k==="apiecuador-control-crecimiento-v1"){
+     if(incoming&&typeof incoming==="object"&&!Array.isArray(incoming)&&Array.isArray(incoming.tasks)&&(incoming.inventory===null||incoming.inventory===undefined||(incoming.inventory&&typeof incoming.inventory==="object"&&!Array.isArray(incoming.inventory)))){
+      const current=read(k);
+      const safeCurrent=current&&typeof current==="object"&&!Array.isArray(current)&&Array.isArray(current.tasks)?current:{inventory:null,tasks:[]};
+      const mergedTasks=safeCurrent.tasks.slice();
+      const seen=new Set(mergedTasks.map(t=>t&&t.id!=null?"id:"+t.id:JSON.stringify(t)));
+      incoming.tasks.forEach(t=>{const sig=t&&t.id!=null?"id:"+t.id:JSON.stringify(t);if(!seen.has(sig)){mergedTasks.push(t);seen.add(sig);}});
+      planned[k]={...incoming,...safeCurrent,inventory:safeCurrent.inventory!==null&&safeCurrent.inventory!==undefined?safeCurrent.inventory:(incoming.inventory??null),tasks:mergedTasks};
+      found++;
+     }
+     return;
+    }
     if(k==="apiecuador-plan-nucleos-v1"){
      if(incoming&&typeof incoming==="object"&&!Array.isArray(incoming)){
       const current=read(k);
