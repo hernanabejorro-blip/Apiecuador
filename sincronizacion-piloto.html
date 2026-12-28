@@ -65,7 +65,7 @@ import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirec
 import {getFirestore,collection,addDoc,getDocs,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyCIw41NJ7wIYfpAMj8R_aX4jC8x1uXXWbs",authDomain:"apiecuador-34b2d.firebaseapp.com",projectId:"apiecuador-34b2d",storageBucket:"apiecuador-34b2d.firebasestorage.app",messagingSenderId:"1084250214880",appId:"1:1084250214880:web:4a4babf94a7da2f0f81b85"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),provider=new GoogleAuthProvider();
-const $=id=>document.getElementById(id),KEY="apiecuador-apiarios-v1";
+const $=id=>document.getElementById(id),KEY="apiecuador-modulo-11-v1";
 let user=null,localRecords=null,localError=false;
 const fields=["id","name","place","hives","altitude","coords","bloom","notes","updatedAt"];
 function readLocal(){try{const raw=localStorage.getItem(KEY);if(raw===null)return [];const v=JSON.parse(raw);if(!Array.isArray(v)||v.some(x=>!x||typeof x!=="object"||Array.isArray(x)))throw new Error("invalid");return v;}catch(e){localError=true;return null;}}
